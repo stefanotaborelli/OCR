@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'input=$(cat); if echo \"$input\" | grep -qE \"\\\\b(python|pip)\\\\b\"; then if [ -z \"$VIRTUAL_ENV\" ] && [ -z \"$CONDA_DEFAULT_ENV\" ]; then if [ -f \"venv/bin/activate\" ]; then source venv/bin/activate && echo \"[venv] activated venv/\" >&2; else echo \"[venv] WARNING: No venv found. Run python3 -m venv venv\" >&2; fi; fi; fi; printf \"%s\" \"$input\"'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+
+# pytest
+.pytest_cache/
+
+# virtual environment
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Test output
+extracted_pdfs/
+test_output_*/
+
+# Environment
+.env

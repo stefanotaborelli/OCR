@@ -1,0 +1,343 @@
+Resource Allocation Under Uncertainty in LEO
+Satellite Constellation Networks
+Madyan Alsenwi∗, Eva Lagunas∗, Jorge Querol∗, Yan Kyaw Tun†, Symeon Chatzinotas∗ ∗Interdisciplinary Centre for Security, Reliability and Trust (SnT), University of Luxembourg, L-1855, Luxembourg †Department of Electronic Systems, Aalborg University, A . C. Meyers Vange 15, 2450 Kobenhavn Email: madyan.alsenwi@uni.lu, eva.lagunas@uni.lu, jorge.querol@uni.lu, ykt@es.aau.dk, symeon.chatzinotas@uni.lu
+Abstract—Low Earth Orbit (LEO) satellite constellations consist of numerous satellites orbiting at different altitudes to serve diverse terrestrial users. Efficient resource management in such dynamic and large-scale networks presents a significant challenge. This paper studies Resource Blocks (RBs) and transmit power allocation at each LEO satellite, aiming at enhancing network performance while meeting Quality of Service (QoS) requirements. A stochastic optimization problem is formulated where the required QoS by each user is expressed as a chance constraint of the minimum data rate requirements considering network dynamics and uncertainties in channel conditions and traffic demands. The Conditional Value at Risk (CVaR) is employed to reformulate the chance constraint into a convex form and achieve a robust solution. Then, an alternating optimization approach is applied to solve the optimization problem. Through simulations using real data from the Starlink constellation, we demonstrate the efficacy of the proposed approach in improving network data rates while maintaining the required QoS levels. Index Terms—6G, NTN, LEO satellite constellations, resource allocation, CVaR, Stochastic optimization.
+I. INTRODUCTION
+Low Earth Orbit (LEO) satellite constellations, comprising numerous satellites orbiting at altitudes ranging from 500 to 2, 000 kilometers, provide several advantages over traditional geostationary (GEO) satellites, including lower latency and higher data rates. In particular, LEO constellations are promising for delivering reliable and ubiquitous connectivity across global, including remote and rural areas where terrestrial networks fall short [1]. This new communication approach is of significant interest in the era of 6G wireless systems that require reliable, low-latency, high-speed, and global connectivity. However, integrating LEO satellite networks within 6G wireless systems necessitates robust resource management strategies to achieve these distinct Quality of Service (QoS) requirements. Nevertheless, resource management in LEO satellite networks presents significant challenges due to their inherent vast scale, highly dynamic nature, and diverse demands of terrestrial users. Several studies have been conducted to optimize resource allocation in LEO satellite networks. For instance, the work in [2] studied the optimization of satellite resource allocation in a spectrum-sharing scenario to maximize the energy efficiency of the system. Similarly, the work in [3] presented a resource allocation and data scheduling strategy to minimize system energy consumption, considering a three-tier architecture of
+LEO satellites, relay nodes, and IoT devices with sensors. The resource allocation problem is transformed into three sub-problems, and a sensory data scheduling algorithm is developed to solve the sub-problems. The authors of [4] studied resource allocation for cognitive LEO satellite systems to facilitate IoT communications. They proposed a joint resource allocation scheme that maximizes the sum rate of the IoT users while protecting the legacy primary satellite users. The work in [5] proposed a multi-dimensional resource allocation mechanism for beam-hopping in LEO satellite networks. A resource allocation scheme is proposed that optimizes the allocation of resources, including time, frequency, and power. In [6], the authors introduced a heuristic optimization framework for bandwidth and computing resource allocation in LEO satellite constellations.
+The work in [7] proposed an automatic satellite constellation design method incorporating satellite diversity and radio resource management using multiobjective genetic algorithms. The method is applied across LEO, medium Earth orbit (MEO), and hybrid constellations. The study in [8] presented a channel allocation strategy to maximize the transmitted data rate in mega LEO satellite constellations. The dual decomposition method is utilized to separate the problem into manageable subproblems. A dynamic programming approach and an iterative algorithm are developed to solve the subproblems. In particular, satellites are constantly moving, leading to frequent handovers and varying link qualities with ground users, as well as accommodating a variety of users with distinct QoS requirements over time. Thus, traditional deterministic resource allocation methods are limited in managing these inherent dynamics and uncertainties in LEO constellation networks, necessitating robust strategies that can effectively handle such unpredictable environments.
+This paper proposes a resource allocation framework that uses the Conditional Value at Risk (CVaR) to mitigate the risk of failing to meet the QoS requirements of each user under uncertain network conditions, such as random changes in channel states and traffic demands over time. CVaR is a risk management tool that provides a robust way to handle tail risks and is particularly suited for scenarios with non-normal distributions, which are common in satellite communication channels. The primary advantage of this framework lies in its ability to handle the complexities of resource allocation
+2025 IEEE Wireless Communications and Networking Conference (WCNC)
+979-8-3503-6836-9/25/$31.00 ©2025 IEEE
+s Communications and Networking Conference (WCNC)
+979-8-3503-6836-9/2
+2025 IEEE Wireless Communications and Networking Conference (WCNC) | 979-8-3503-6836-9/25/$31.00 ©2025 IEEE | DOI: 10.1109/WCNC61545.2025.10978342
+Authorized licensed use limited to: CNAM Conservatoire Nationale des Arts et Metiers. Downloaded on March 23,2026 at 13:17:51 UTC from IEEE Xplore. Restrictions apply.
+
+
+in dynamic and uncertain environments. In summary, the contributions of this paper are summarized in the following:
+• Stochastic Resource Allocation Problem Formulation: We formulate a stochastic resource allocation problem in LEO satellite networks. The objective is to optimize Resource Blocks (RBs) and transmit power allocation aiming at maximizing the average sum-rate while incorporating a chance constraint (probability constraint) to maintain the minimum required QoS of each terrestrial user in terms of data rate, considering network uncertainty.
+• CVaR-based Problem Transformation: We apply CVaR to reformulate the chance constraints into a convex form. In particular, CVaR is a powerful tool for modeling the tail-end risks associated with failing to meet the QoS requirements under varying and uncertain conditions. This transformation converts the intractable stochastic problem into one that can be easily solved efficiently using standard optimization techniques.
+• Alternating Optimization Algorithm: We develop an alternating optimization-based approach to solve the transformed optimization problem. The developed alternating optimization algorithm operates by iteratively solving for one set of variables while keeping the others fixed until convergence.
+• Simulation Results and Performance Evaluation: We validate the proposed algorithm through simulations that utilize real satellite location data from the Starlink constellation, considering various performance metrics. The results prove the efficacy of the proposed framework in enhancing network performance.
+II. SYSTEM MODEL AND PROBLEM FORMULATION
+A. System Model
+We consider a constellation of M LEO satellites, denoted as M = {1, 2, · · · , M }, arranged in multiple orbital planes. Each satellite m ∈ M is equipped with advanced communication capabilities, enabling them to establish and maintain links with other satellites in the constellation and with ground users. The LEO satellites are in constant motion, resulting in a dynamic network topology. As a consequence, the communication links between satellites and ground users are highly variable, influenced by factors such as satellite movement, orbital mechanics, and atmospheric conditions. The ground users are represented by a set of N users, denoted as N = {1, 2, · · · , N }. As depicted in Fig. 1, ground users could include various entities such as mobile phones, Internet of Things (IoT) devices, fixed stations, and other terrestrial communication nodes, leading to diverse requirements. Due to satellite movement, the set of users served by each satellite varies over time. In particular, the communication time between ground users and LEO satellites is limited by the coverage visibility time of the LEO satellite. We define N tm as the set of users connected to the satellite m at time
+index t such that N = {N1t ∪ N2t ∪ · · · ∪ N t
+M }. Additionally,
+ISL
+GW Server
+Satellite
+1
+Feeder
+Satellite
+2
+Satellite
+M
+ISL
+Fig. 1: The considered system model.
+the system includes a set G of gateway stations placed on the ground to facilitate communication between the terrestrial infrastructure and the LEO satellites. In our system model, a dual communication mechanism is considered. The first is satellite-to-ground communication, where LEO satellites establish direct links with ground users for data exchange. The second is inter-satellite communication links (ISL), where satellites communicate with each other to relay information or maintain network connectivity. In this work, we consider that interference among satellites can be effectively managed through the ISLs between adjacent satellites by leveraging these connections to coordinate interference mitigation strategies. The total system bandwidth B is divided into K ∈ K RBs. The frame structure of 5G New Radio (NR) comprises 10 subframes. For the 15 kHz subcarrier spacing numerology, each subframe contains a time slot of equivalent duration 1 ms [9]. However, applying this structure to LEO satellite systems introduces a challenge due to the long propagation delay compared to terrestrial networks. In particular, designing the time duration for updating RB allocation in satellite communication networks is a complex task that depends on many factors, such as the propagation delay, the dynamics of the channel, and the application requirements. Accordingly, we consider that the resource allocation updates occur at the end of each frame duration instead of updating at each time slot. This adjustment is to accommodate the extended propagation delay that characterizes satellite networks. The aim is to balance maintaining system responsiveness and mitigating the adverse effects of frequent updating. The signal-to-noise-ratio (SNR) at a terrestrial user n served by satellite m over RB k at frame index t is given by
+γm
+n,k (t) =
+pm
+k,n (t) gm
+k,n
+2
+σ2
+k
+, (1)
+where pm
+n,k is the transmit power of the mth satellite to the terrestrial user n over RB k. The channel gain between
+2025 IEEE Wirelesss CCoommmmuunniiccaattiioonnss aanndd NNeettwwoorrkkiinngg CCoonnffeerreennccee ((WWCCNNCC))
+Authorized licensed use limited to: CNAM Conservatoire Nationale des Arts et Metiers. Downloaded on March 23,2026 at 13:17:51 UTC from IEEE Xplore. Restrictions apply.
+
+
+satellite m and user n is denoted by gm
+n,k, with both the large-scale fading and the shadowed-Rician fading taken into consideration and σ2
+k represents the noise power. Let X be the RBs allocation matrix that contains binary entries xm
+n,k, ∀ k ∈ K, n ∈ N , m ∈ M, where xm
+n,k(t) = 1 if RB k is allocated to user n by the mth satellite at frame t, otherwise xm
+n,k(t) = 0. Accordingly, the achieved data rate by ground user n connected to the mth satellite can be obtained using the Shannon capacity model as follows:
+rm,n (t) =
+X
+k∈K
+xm
+n,k (t) bk log 1 + γm
+n,k (t) , (2)
+where bk is the bandwidth of the kth RB. We consider that satellites allocate RBs to users in an orthogonal way to avoid intra-satellite interference.
+B. Problem Formulation
+The objective is to formulate an optimization problem that optimizes RBs and power allocation with the aim of maximizing the average sum-rate while ensuring the minimum required data rate by each individual user. Considering the inherently dynamic nature of LEO satellite networks, we incorporate the concept of uncertainty into our problem formulation by formulating the data rate constraint as a chance constraint. Chance constraints offer a probabilistic approach to modeling constraints, thereby accommodating the variability and unpredictability inherent in LEO satellite communications. Specifically, the chance constraint ensures that the data rate requirement is satisfied with a confidence probability α. Mathematically, this can be expressed as
+Pr [rm,n (t) ≤ rn
+min] ≤ 1 − α, ∀n ∈ N , m ∈ M, (3)
+where rn
+min is the minimum required data rate by user n. The optimization strategy aims to strike an optimal balance between maximizing the network sum data rate and meeting the QoS criteria for end-users. Thus, we define the following optimization problem:
+P: max
+x, p
+1 T
+X
+t∈T
+X
+m∈M
+X
+n∈N
+rm,n(t) (4a)
+s.t. Pr [rm,n(t) ≤ rn
+min] ≤ 1 − α, ∀n ∈ N , m ∈ M (4b)
+0 ≤ pm
+n,k(t) ≤ P m
+max, ∀n ∈ N , m ∈ M, (4c)
+X
+n∈N
+X
+k∈K
+pm
+n,k(t) ≤ P m
+max, m ∈ M, (4d)
+X
+n∈N
+X
+k∈K
+xm
+n,k(t) ≤ |K|, ∀m ∈ M, (4e)
+X
+n∈N
+xm
+n,k(t) ≤ 1, ∀k ∈ K, m ∈ M, (4f)
+xm
+n,k(t) ∈ {0, 1}, ∀n ∈ N , m ∈ M, (4g)
+where Pmmax is the maximum transmit power of satellite m. The objective function is set to maximize the average sumrate over time. Constraint (4b) is to ensure that each ground user achieves the required data rate, while constraints (4c),
+(4d), (4e), (4f), and (4g) define the visibility region of the resource allocation variables. The optimization problem is a mixed-integer nonlinear programming problem that is nonconvex and has NP complexity.
+III. PROPOSED SOLUTION APPROACH
+We employ CVaR as a metric to assess risk in terms of data rate. Specifically, we use CVaR to transform the non-convex chance constraint (4b) into a convex formulation to simplify the optimization problem and make it solvable using standard techniques. Furthermore, CVaR can handle uncertainties and provide a robust solution. In particular, CVaR can characterize the tail distribution of random variables, focusing on the most adverse outcomes. Precisely, CVaR computes the mean of potential losses that surpass the threshold set by Value-atRisk (VaR). Typically, CVaR for a given random variable Y is obtained as follows [10], [11]:
+CVaRα(Y ) := δi∈nfR
+"
+δ+ 1
+1 − α E (Y − δ)+
+#
+, (5)
+where α, ranging between 0 and 1, specifies the confidence level. Consequently, the data rate requirement for each user is redefined utilizing the CVaR as
+CVaRα [rm,n (t)] ≥ rn
+min, ∀n ∈ N , m ∈ M. (6)
+Therefore, the optimization problem (P) is revised by incorporating the definition of CVaR presented in equation (5) as follows:
+P ̃ : max
+x, p
+1 T
+X
+t∈T
+X
+m∈M
+X
+n∈N
+rm,n(t) (7a)
+s.t. δ +
+E
+h
+(rm,n(t) − δ)+i
+(1 − α) ≥ rn
+min, ∀n, m ∈ N , M
+(7b)
+0 ≤ pm
+n,k(t) ≤ P m
+max, ∀n ∈ N , m ∈ M, (7c)
+X
+n∈N
+X
+k∈K
+pm
+n,k(t) ≤ P m
+max, m ∈ M, (7d)
+X
+n∈N
+X
+k∈K
+xm
+n,k(t) ≤ |K|, ∀m ∈ M, (7e)
+X
+n∈N
+xm
+n,k(t) ≤ 1, ∀k ∈ K, m ∈ M, (7f)
+xm
+n,k(t) ∈ {0, 1}, ∀n ∈ N , m ∈ M, (7g)
+The stochastic optimization  ̃P is a non-convex mixed-integer programming, which is difficult to solve directly. To manage this complexity, the problem is divided into two distinct components. We initially split P ̃ into two subproblems: 1) RB allocation, and 2) power allocation problem. Following this, suitable relaxation methods are utilized to transform these subproblems into convex formulations.
+2025 IEEE Wirelesss CCoommmmuunniiccaattiioonnss aanndd NNeettwwoorrkkiinngg CCoonnffeerreennccee ((WWCCNNCC))
+Authorized licensed use limited to: CNAM Conservatoire Nationale des Arts et Metiers. Downloaded on March 23,2026 at 13:17:51 UTC from IEEE Xplore. Restrictions apply.
+
+
+A. RB Allocation Problem
+The RB allocation subproblem is obtained by assigning a constant value to the transmit power parameter within the context of  ̃P. This particular subproblem aims to optimize RBs distribution among users to improve the overall network throughput, taking into account the individual data rate requirements of each terrestrial user. Therefore, the formulation of the RB allocation subproblem is presented as follows:
+P1 : max
+x, δ ∈ R
+1 T
+X
+t∈T
+X
+m∈M
+X
+n∈N
+rm,n(t) (8a)
+s.t. δ +
+E
+h
+(rm,n(t) − δ)+i
+(1 − α) ≥ rn
+min, ∀n ∈ N ,
+(8b)
+X
+n∈N
+X
+k∈K
+xm
+n,k(t) ≤ |K|, ∀m ∈ M, (8c)
+X
+n∈N
+xm
+n,k(t) ≤ 1, ∀k ∈ K, m ∈ M, (8d)
+xm
+n,k(t) ∈ {0, 1}, ∀n ∈ N , m ∈ M. (8e)
+Subproblem P1 is an integer programming, which is a non-convex problem. To tackle this issue, we apply a relaxation strategy that simplifies P1 into a convex optimization problem. This approach entails treating the integer RB allocation variable as a continuous one, defined as x ̃, that lies within the range [0, 1]. Additionally, we modify the expression E[(rm,n(t) − δ)+] by defining a variable β as β ≤ E[rm,n(t) − δ] and β ≥ 0. Consequently, we get the subsequent problem:
+ ̃P1 : max
+x ̃, β, δ ∈ R
+1 T
+X
+t∈T
+X
+m∈M
+X
+n∈N
+rm,n(t) (9a)
+s.t. δ + βm,n
+(1 − α) ≥ rn
+min, ∀n ∈ N , m ∈ M
+(9b)
+βm,n ≤ E [rm,n(t) − δ] , ∀n, m ∈ N , M (9c)
+X
+n∈N
+X
+k∈K
+x ̃m
+n,k(t) ≤ |K|, ∀m ∈ M,
+(9d)
+X
+n∈N
+x ̃m
+n,k(t) ≤ 1, ∀k ∈ K, m ∈ M,
+(9e)
+x ̃m
+n,k(t) ≥ 0, βm,n ≥ 0, ∀n ∈ N , m ∈ M (9f)
+Then, we break down P ̃ 1 into distinct subproblems, each focused on a single variable to get a convex format. Subsequently, these subproblems are solved iteratively using convex optimization solvers like CVXPY [12].
+Algorithm 1: CVaR-based Optimization Algorithm
+Initialize: i = 0, x ̃(0), β(0), δ(0), and p(0);
+// Problem decomposition
+Get P1 from P ̃ by fixing the value of p; Get P ̃1 from P1 by relaxing the variable x; Get P2 from P ̃ by fixing the values of x, β, and δ;
+// Main optimization loop repeat
+Obtain x ̃(i+1), βi+1, δi+1 by solving P ̃1 using
+p(i);
+Obtain pi+1 by solving P2 using x ̃(i+1), βi+1, and δi+1; i ← i + 1;
+until R(i)−R(i+1)
+R(i) ≤ ε ∨ i ≥ Imax;
+// Set the final solution
+Set x∗ = x(i), p∗ = p(i) as the solution;
+B. Power Allocation Problem
+Here, the RB allocation variable in (P ̃ ) is held constant, and we focus on optimizing the power allocation variable. The power allocation problem can be given as follows:
+P2 : mpax
+1 T
+X
+t∈T
+X
+m∈M
+X
+n∈N
+rm,n(t) (10a)
+s.t. E [rm,n(t) − δ] ≥ βm,n, ∀n ∈ N , m ∈ M,
+(10b)
+0 ≤ pm
+n,k(t) ≤ P m
+max, ∀n ∈ N , m ∈ M, (10c)
+X
+n∈N
+X
+k∈K
+pm
+n,k(t) ≤ P m
+max, m ∈ M. (10d)
+Problem P2 is a convex optimization problem. Thus, convex
+optimization techniques can be applied to find a solution, similar to the approach used for the RB allocation problem. Finally, problems  ̃P1 and P2 are resolved through an iterative process until either a satisfactory resolution is achieved or the upper limit of iterations is reached, as depicted in Algorithm 1. With each iteration, updates are applied to P ̃ 1 and P2 based on the outcomes from the previous iteration. This iterative procedure persists until the solution meets a
+predefined accuracy level, expressed as ∥ Ri+1−Ri
+Ri ∥≤ ε, or until the iteration count reaches the maximum limit, Imax, where Ri denotes the value of the objective function at the ith iteration, and ε represents the defined threshold for convergence.
+IV. PERFORMANCE EVALUATION
+In this section, we employ real data of satellite locations from the Starlink constellation to construct and implement the network topology [13]. The locations and altitudinal data of the selected satellites are illustrated in Figure 2. Specifically, Figure 2 represents satellites’ geospatial coordinates, with
+2025 IEEE Wirelesss CCoommmmuunniiccaattiioonnss aanndd NNeettwwoorrkkiinngg CCoonnffeerreennccee ((WWCCNNCC))
+Authorized licensed use limited to: CNAM Conservatoire Nationale des Arts et Metiers. Downloaded on March 23,2026 at 13:17:51 UTC from IEEE Xplore. Restrictions apply.
+
+
+399.8 km
+398.9 km
+548.3 km
+120°W 110°W 100°W 90°W 80°W
+25°N
+30°N
+35°N
+40°N
+45°N
+Fig. 2: Geospatial distribution of the selected Starlink satellites at a time instance.
+0.7 0.75 0.8 0.85 0.9 0.95 Confidence Level ( )
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0
+Fairness Index
+CVaR-based Optimization Equal Resource Allocation
+Fig. 3: Fairness of data rate among users for different settings of α.
+longitudes and latitudes indicated on the map at a specific time instance. The user locations are generated and dispersed randomly within the selected simulation area. This random distribution can mirror the unpredictable nature of user density. Python is used to implement the network model and the proposed algorithm. We consider that LEO satellites operate within the Ku-band at a frequency of f = 12 GHz. The path loss is calculated based on the free space path loss formula as follows:
+Lp (dB) = 20 log10 (d)+20 log10 (f )+20 log10
+4π
+c (11)
+where c is the speed of light (3×108 m/s), d is the distance in meters, and f is the operating frequency in Hz. Furthermore, to account for the variability in signal strength due to atmospheric and environmental factors, the Rician fading model is employed. This model combines a direct line-of-sight (LoS) component with a randomly scattered multipath component. The Rician fading factor is set at 10 dB [14]. Figure 3 presents an analysis of the fairness in data rate among users, achieved through the proposed CVaR-based optimization algorithm, with different Confidence Level (α) values. The x-axis denotes the values of α employed in the
+rmin = 10 rmin = 15 rmin = 20 rmin = 25 Minimum data rate threshold (Mbps)
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Percentage of users with r rmin
+= 0.95 = 0.90
+Fig. 4: The percentage of users that achieve rmin threshold at different settings of α.
+CVaR optimization, ranging from 0.70 to 0.95. The y-axis quantifies the Jain Fairness Index, defined as [15]
+f (r1, ..., rN ) =
+P
+n∈N
+rn
+2
+N
+P
+n∈N
+r2n
+, (12)
+where a higher number means better fairness among all users. Furthermore, Figure 3 compares the proposed CVaRbased optimization approach to an equal resource allocation baseline, where bandwidth and transmit power are allocated equally among users. In the equal resource allocation scenario, the fairness is noticeably lower than the proposed approach due to the uniform distribution of bandwidth and power between users without considering the individual channel states of the users. This results in a lower data rate experienced by users with poorer channel quality. In contrast, the proposed CVaR-based optimization dynamically adjusts the resource allocation by considering the uncertain channel conditions and traffic demands of each individual user. The results show that a higher α, which corresponds to considering a broader scope of the loss distribution rather than focusing on extreme tail losses, results in a more equitable performance across the network users. In particular, increasing the value of α enables the CVaR-based optimization algorithm to prioritize users experiencing poor channel conditions, thereby ensuring more balanced achieved data rates between users. This can be noticed by the increasing trend of the line plot with rising values of α. This prioritization approach leads to a more balanced data rate distribution across users, achieving better fairness within the network. Figure 4 illustrates the proportion of users achieving the minimum required data rate for α values of 0.95 and 0.9. For the purposes of result visualization and comparative analysis, the minimum required data rate is uniformly set across all users at 10, 15, 20, and 25 Mbps. The y-axis quantifies the percentage of users who have met or exceeded this threshold, calculated by P
+n∈N (I{rn ≥ rn
+min}) /N, where I{·} is an
+2025 IEEE Wirelesss CCoommmmuunniiccaattiioonnss aanndd NNeettwwoorrkkiinngg CCoonnffeerreennccee ((WWCCNNCC))
+Authorized licensed use limited to: CNAM Conservatoire Nationale des Arts et Metiers. Downloaded on March 23,2026 at 13:17:51 UTC from IEEE Xplore. Restrictions apply.
+
+
+1.25 1.50 1.75 2.00 2.25 2.50 2.75 3.00 3.25 3.50 Total Data Rate (Gbps)
+10 3
+10 2
+10 1
+100
+Probability
+Fig. 5: CCDF of the total data rate calculated over several time frames.
+indicator function, which takes the value 1 when the condition inside the braces is true, and 0 otherwise. The results show that by setting α at 0.95, there is a high number of users that achieve the minimum data rate constraint. Conversely, lowering the α value to 0.9 results in a higher rate of violations of the minimum data rate requirements. For instance, when α is set at 0.95 and rmin is 10 Mbps, nearly around 98% of users achieve the minimum data rate. However, this percentage drops to approximately 92% when alpha is reduced to 0.9 with the same rmin. These results illustrate the impact of the CVaR parameter settings on maintaining the desired data rates under different values of rmin. Finally, Figure 5 illustrates the Complementary Cumulative Distribution Function (CCDF) of the total network data rate calculated over multiple frames. This captures the impact of both satellite and user mobility, which causes variations in channel states and affects the achievable data rates. In particular, the CCDF provides a probabilistic measure of the data rates, where the y-axis reflects the probability that the sum data rate exceeds a given value on the x-axis. We can notice that the likelihood of achieving a minimum data rate of approximately 1.25 Gbps is certain, indicating a robust lower bound on system performance. Notably, the figure shows a consistent probability across the intermediate data rate range. This consistency implies stability in network performance. This behavior continues until it reaches the distribution’s tail, where the highest data rates become increasingly rare.
+V. CONCLUSION
+This paper has presented a robust optimization approach for resource allocation in LEO satellite constellation networks. A stochastic resource allocation problem has been presented to optimize RBs and transmit power to enhance network performance and meet QoS requirements. By employing CVaR and utilizing the alternating optimization method, we effectively solve the formulated non-convex stochastic resource allocation optimization problem. Simulation results validate the proposed approach’s ability to improve network performance.
+ACKNOWLEDGEMENT
+This work has been supported by the project TRANTOR, which has received funding from the European Union’s Horizon Europe research and innovation program under grant agreement No. 101081983.
+REFERENCES
+[1] S. Liu, Z. Gao, Y. Wu, D. W. Kwan Ng, X. Gao, K.-K. Wong, S. Chatzinotas, and B. Ottersten, “LEO satellite constellations for 5G and beyond: How will they reshape vertical domains?” IEEE Communications Magazine, vol. 59, no. 7, pp. 30–36, 2021. [2] J. Tang, D. Bian, G. Li, J. Hu, and J. Cheng, “Resource allocation for LEO beam-hopping satellites in a spectrum sharing scenario,” IEEE Access, vol. 9, pp. 56 468–56 478, 2021. [3] J. Zhao, S. Chen, C. Jin, H. Xing, and Y. Chen, “Data scheduling and resource allocation in LEO satellite networks for IoT task offloading,” Wireless Networks, pp. 1–11, 2023.
+[4] B. Cai, Q. Zhang, J. Ge, and W. Xie, “Resource allocation for cognitive leo satellite systems: Facilitating iot communications,” Sensors, vol. 23, no. 8, p. 3875, Apr 2023. [5] S. Guo, K. Han, W. Gong, L. Li, F. Tian, and X. Jiang, “An efficient multi-dimensional resource allocation mechanism for beam-hopping in LEO satellite network,” Sensors, vol. 22, no. 23, p. 9304, Nov 2022. [6] F. Valente, V. Eramo, and F. G. Lavacca, “Optimal bandwidth and computing resource allocation in low earth orbit satellite constellation for earth observation applications,” Computer Networks, vol. 232, p. 109849, 2023. [7] M. Asvial, R. Tafazolli, and B. Evans, “Satellite constellation design and radio resource management using genetic algorithm,” IEE Proceedings-Communications, vol. 151, no. 3, pp. 204–209, 2004. [8] G. Zeng, Y. Zhan, and H. Xie, “Channel allocation for mega LEO satellite constellations in the MEO-LEO networked telemetry system,” IEEE Internet of Things Journal, vol. 10, no. 3, pp. 2545–2556, 2022. [9] S.-Y. Lien, S.-L. Shieh, Y. Huang, B. Su, Y.-L. Hsu, and H.-Y. Wei, “5G New Radio: Waveform, frame structure, multiple access, and initial access,” IEEE Communications Magazine, vol. 55, no. 6, pp. 64–71, 2017. [10] R. T. Rockafellar, S. Uryasev et al., “Optimization of Conditional Value-at-Risk,” Journal of risk, vol. 2, pp. 21–42, 2000. [11] M. Alsenwi, E. Lagunas, H. Al-Hraishawi, and S. Chatzinotas, “CVaRbased robust beamforming framework for massive MIMO LEO satellite communications,” in GLOBECOM 2023 - 2023 IEEE Global Communications Conference, 2023, pp. 3953–3958.
+[12] S. Diamond and S. Boyd, “CVXPY: A python-embedded modeling language for convex optimization,” Journal of Machine Learning Research, vol. 17, no. 83, pp. 1–5, 2016. [13] CelesTrak, “NORAD Satellite Elements,” https://celestrak.org/NORAD/elements/, n.d., accessed: 2024-0418. [14] L. You, K. X. Li, J. Wang, X. Gao, X. G. Xia, and B. Ottersten, “LEO Satellite Communications with Massive MIMO,” in 2020 IEEE International Conference on Communications (ICC), Dublin, Ireland, 2020, pp. 1–6. [15] R. Jain, D.-M. Chiu, and W. R. Hawe, A quantitative measure of fairness and discrimination for resource allocation in shared computer system. Eastern Research Laboratory, Digital Equipment Corporation Hudson, MA, 1984, vol. 38.
+2025 IEEE Wirelesss CCoommmmuunniiccaattiioonnss aanndd NNeettwwoorrkkiinngg CCoonnffeerreennccee ((WWCCNNCC))
+Authorized licensed use limited to: CNAM Conservatoire Nationale des Arts et Metiers. Downloaded on March 23,2026 at 13:17:51 UTC from IEEE Xplore. Restrictions apply.
